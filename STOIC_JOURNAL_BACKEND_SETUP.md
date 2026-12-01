@@ -1,10 +1,6 @@
 # Stoic Journal Backend Setup (GitHub + Vercel)
 
-This document covers one-time setup for cloud journal persistence using Vercel serverless functions and a secret GitHub gist as storage.
-
-## Architecture
-
-`stoic_daily_toolkit.html` (GitHub Pages frontend) calls a Vercel-hosted API, which reads and writes a single secret gist JSON document for storage.
+One-time setup for cloud journal persistence: `stoic_daily_toolkit.html` (GitHub Pages) calls a Vercel-hosted API that reads and writes a single secret gist JSON document.
 
 ## One-time GitHub setup
 
@@ -46,8 +42,7 @@ This document covers one-time setup for cloud journal persistence using Vercel s
 | `SESSION_TTL_SECONDS` | `604800` (optional) |
 | `APP_ORIGIN` | GitHub Pages origin (for example `https://priyankvora257.github.io`) |
 
-3. Deploy/redeploy project.
-4. Copy Vercel base URL (for example `https://your-project.vercel.app`).
+3. Deploy and copy the Vercel base URL (for example `https://your-project.vercel.app`).
 
 ## Frontend configuration
 
@@ -75,17 +70,17 @@ Commit and push to `main` so GitHub Pages serves the updated frontend.
 - `PUT /api/journal?date=YYYY-MM-DD`
   - Header: `Authorization: Bearer <token>`
   - Body: `{ "entry": { ...questionFields }, "discomfort": true }`
-  - `discomfort` is optional. When present it records whether you stepped into voluntary discomfort that day (used by the Weekly tab "Week in review"). When omitted, the stored value is preserved, so saving journal text never clears it.
+  - `discomfort` is optional: it records voluntary discomfort for the day (used by "Week in review"). When omitted, the stored value is preserved.
   - Response: `{ ok, date, entry, questions }`
 
 ## Week in review (Weekly tab)
 
-The Reflection → Weekly tab shows a read-only "Week in review" card, surfaced on Saturday and Sunday. It aggregates the current Monday–Sunday week's journal entries (Mon–Sat on Saturday, Mon–Sun on Sunday) per question, tallies the most-named virtue, and counts discomfort days from the `discomfort` boolean toggled via the "Do hard things on purpose" tracker on the Stress tab. No extra endpoints or storage are required — it lives in the same gist entry as the journal text.
+The Reflection → Weekly tab shows a read-only "Week in review" card on Saturday and Sunday. It aggregates the current week's journal entries per question (Mon–Sat on Saturday, Mon–Sun on Sunday), tallies the most-named virtue, and counts discomfort days from the "Do hard things on purpose" tracker on the Stress tab. It needs no extra endpoints or storage.
 
 ## Expected behavior
 
-Selecting a date with an existing entry auto-loads and updates it in place; a new date starts with an empty entry. Autosave triggers as the user types.
+Selecting a date loads its existing entry (or an empty one) and autosaves as you type.
 
 ## Security notes
 
-Never commit token or secret values to git — env var names in docs are safe, but values must stay secret. Restrict the frontend origin with `APP_ORIGIN`.
+Never commit token or secret values. Restrict the frontend origin with `APP_ORIGIN`.
